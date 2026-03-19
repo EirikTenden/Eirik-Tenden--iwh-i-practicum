@@ -12,18 +12,19 @@ const PRIVATE_APP_ACCESS = '';
 
 // TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
 
-app.get("/homepage", async (req, res) => {
-    const homepage = "https://app-eu1.hubspot.com/discover/148046035/library/dashboards";
+app.get("/", async (req, res) => {
+    const url = "https://api.hubapi.com/crm/v3/objects/2-200029534?properties=pet_name,pet_bio,pet_age";
     const headers = {
-        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+        Authorization: `Bearer ${process.env.PRIVATE_APP_ACCESS}`,
         "Content-Type": "application/json" 
     }
     try {
-        const resp = await axios.get(homepage, { headers });
-        const data = resp.data.results;
+        const resp = await axios.get(url, { headers });
+        const data = response.data.results;
         res.render("homepage", {title: "Custom Objects | HubSpot", data});
     } catch (error) {
-        console.error(error);
+        console.error("Feil ved henting av data:", error);
+        res.status(500).send("Noe gikk galt ved henting av data")
     }
 });
 
@@ -47,7 +48,18 @@ app.post("/update-cobj", async (req, res) => {
             "Pet age": req.body.newAge
         }
     }
-})
+    const updateCobj = `https://api.hubapi.com/crm/v3/objects/2-200029534`;
+    const headers = {
+        Authorization: `Bearer ${process.env.PRIVATE_APP_ACCESS}`,
+        'Content-Type': 'application/json'
+    };
+    try {
+        await axios.post(updateCobj, updateDate, { headers });
+        res.redirect('/https://app-eu1.hubspot.com/discover/148046035/library/dashboards');
+    } catch (error) {
+        console.error(error)
+    }
+});
 
 // This is sample code to give you a reference for how you should structure your calls. 
 
