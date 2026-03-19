@@ -1,0 +1,22 @@
+doctype html
+html 
+    head 
+        title= title
+        meta(name="viewport" content="width=device-width, initial-scale=1")
+        link(rel="stylesheet", href="/css/style.css")
+    body    
+        .form-wrapper
+            h2 Update Custom Object
+            a(href="/https://app-eu1.hubspot.com/discover/148046035/library/dashboards") 
+            
+            form(method="POST")
+                label(for="newName") Pet name 
+                input(type="text" name="newName" required)
+                
+                label(for="newType") Pet type
+                input(type="text" name="newType" required)
+                
+                label(for="newAge") Pet age
+                input(type="text" name="newAge" required)
+                
+                input(type="submit" value="Submit")
