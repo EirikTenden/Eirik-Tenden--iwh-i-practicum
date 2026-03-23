@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const axios = require('axios');
 const app = express();
@@ -7,45 +8,48 @@ app.use(express.static(__dirname + '/public'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// * Please DO NOT INCLUDE the private app access token in your repo. Don't do this practicum in your normal account.
-const PRIVATE_APP_ACCESS = '';
-
-// TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
-
+// ROUTE 1 - Hjemmesiden
 app.get("/", async (req, res) => {
-    const url = "https://api.hubapi.com/crm/v3/objects/2-200029534?properties=pet_name,pet_bio,pet_age";
+    const url = "https://api.hubapi.com/crm/v3/objects/2-200029534";
     const headers = {
         Authorization: `Bearer ${process.env.PRIVATE_APP_ACCESS}`,
         "Content-Type": "application/json" 
     }
     try {
-        const resp = await axios.get(url, { headers });
-        const data = response.data.results;
-        res.render("homepage", {title: "Custom Objects | HubSpot", data});
+        const resp = await axios.get(url, {
+            headers,
+            params: {
+                properties: 'pet_name,pet_age,pet_type' 
+            }
+        });
+        const data = resp.data.results;
+        console.log(data);
+        res.render("homepage", { title: "Custom Objects | HubSpot", data: data });
     } catch (error) {
         console.error("Feil ved henting av data:", error);
         res.status(500).send("Noe gikk galt ved henting av data")
     }
 });
 
-// TODO: ROUTE 2 - Create a new app.get route for the form to create or update new custom object data. Send this data along in the next route.
-
-app.get("/updates-cobj", async (req, res) => {
+// ROUTE 2 - Vis skjema (Fjernet 's' i /updates-cobj slik at den matcher oppgaven)
+app.get("/update-cobj", async (req, res) => {
     try {
         res.render("updates", {
-            title: "Update Custom Object From | Integrating With HubSpot I Practicum"});
+            title: "Update Custom Object Form | Integrating With HubSpot I Practicum"
+        });
     } catch (error) {
         console.error(error);
     }
 });
-// TODO: ROUTE 3 - Create a new app.post route for the custom objects form to create or update your custom object data. Once executed, redirect the user to the homepage.
 
+// ROUTE 3 - Lagre data og send til HubSpot
 app.post("/update-cobj", async (req, res) => {
     const newEntity = {
         properties: {
-            "Pet name": req.body.newName,
-            "Pet type": req.body.newType,
-            "Pet age": req.body.newAge
+            // Fjernet mellomrommene her. HubSpot liker ikke "Pet name".
+            "pet_name": req.body.newName,
+            "pet_type": req.body.newType,
+            "pet_age": req.body.newAge
         }
     }
     const updateCobj = `https://api.hubapi.com/crm/v3/objects/2-200029534`;
@@ -54,55 +58,16 @@ app.post("/update-cobj", async (req, res) => {
         'Content-Type': 'application/json'
     };
     try {
-        await axios.post(updateCobj, updateDate, { headers });
-        res.redirect('/https://app-eu1.hubspot.com/discover/148046035/library/dashboards');
+        // Endret updateDate til newEntity (som du kalte variabelen over)
+        await axios.post(updateCobj, newEntity, { headers });
+        
+        // Endret den lange URLen til kun '/' (slik oppgaven ber om)
+        res.redirect('/');
     } catch (error) {
-        console.error(error)
+        // La til litt ekstra feilhåndtering her slik at terminalen forteller deg NØYAKTIG hva HubSpot klager på hvis det feiler
+        console.error("Feil ved lagring i HubSpot:", error.response ? error.response.data : error.message);
+        res.status(500).send("Noe gikk galt ved lagring");
     }
 });
 
-// This is sample code to give you a reference for how you should structure your calls. 
-
-/** app.get('/contacts', async (req, res) => {
-    const contacts = 'https://api.hubspot.com/crm/v3/objects/contacts';
-    const headers = {
-        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
-        'Content-Type': 'application/json'
-    }
-    try {
-        const resp = await axios.get(contacts, { headers });
-        const data = resp.data.results;
-        res.render('contacts', { title: 'Contacts | HubSpot APIs', data });      
-    } catch (error) {
-        console.error(error);
-    }
-});
-
-* * App.post sample
-app.post('/update', async (req, res) => {
-    const update = {
-        properties: {
-            "favorite_book": req.body.newVal
-        }
-    }
-
-    const email = req.query.email;
-    const updateContact = `https://api.hubapi.com/crm/v3/objects/contacts/${email}?idProperty=email`;
-    const headers = {
-        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
-        'Content-Type': 'application/json'
-    };
-
-    try { 
-        await axios.patch(updateContact, update, { headers } );
-        res.redirect('back');
-    } catch(err) {
-        console.error(err);
-    }
-
-});
-*/
-
-
-// * Localhost
 app.listen(3000, () => console.log('Listening on http://localhost:3000'));

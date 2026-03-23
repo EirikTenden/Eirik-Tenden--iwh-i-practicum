@@ -1,0 +1,22 @@
+doctype html 
+html 
+    head 
+        title= title 
+        meta(name="viewport", content="width=device-width, initial-scale=1.0")
+        link(rel="stylesheet", href="/css/style.css")
+    body 
+        h1 Custom Object Records 
+        a(href="/update-cobj")
+
+        table 
+            thead 
+                tr 
+                    th Pet name 
+                    th Pet type 
+                    th Pet age 
+            tbody 
+                each record in data
+                    tr 
+                        td #{record.properties.pet_name}
+                        td #{record.properties.pet_type}
+                        td #{record.properties.pet_age}
